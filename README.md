@@ -52,3 +52,5 @@ This will build the project then it will automatically boot the OS using QEMU fo
 
 ## Current Limitations
 - Currently supports only QEMU's `virt` machine.
+- Must use precompiled binaries for user programs.
+- Limited system calls for kernel.
