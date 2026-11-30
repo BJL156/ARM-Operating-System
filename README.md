@@ -12,7 +12,7 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
 ### Features
 - [x] Bootloader
 - [x] Drivers
-  - [x] Universal asynchronous receiver-transmitter driver (UART)
+  - [x] Universal Asynchronous Receiver-Transmitter (UART)
   - [x] Generic Interrupt Controller (GIC)
   - [x] Timer
 - [x] Memory management
