@@ -29,7 +29,6 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
 - [x] User mode (EL0) programs
   - [x] User standard library (`ulib.h`)
   - [x] User syscall library (`usys.h`)
-  - [x] User standard library (`ulib.h`)
   - [x] Shell (`shell.c`)
   - [x] Echo (`echo.c`)
   - [x] Hello world (`hello.c`)
