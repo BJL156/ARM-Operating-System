@@ -15,6 +15,7 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
   - [x] Universal Asynchronous Receiver-Transmitter (UART)
   - [x] Generic Interrupt Controller (GIC)
   - [x] Timer
+- [x] Exception handling
 - [x] Memory management
   - [x] Memory functions (`memcpy`, `memmove`, `memset`, `memcmp`)
   - [x] Physical Memory Manager (PMM)
@@ -25,15 +26,14 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
   - [x] Preemptive round-robin scheduler
   - [x] Task sleeping and dead task reaping
   - [x] Zombie and orphan tasks
-- [x] Exception handling
 - [x] User mode (EL0) programs
+  - [x] User pointer validation and fault isolation
+  - [x] System calls (`write`, `sleep`, `read`, `exit`)
   - [x] User standard library (`ulib.h`)
   - [x] User syscall library (`usys.h`)
   - [x] Shell (`shell.c`)
   - [x] Echo (`echo.c`)
   - [x] Hello world (`hello.c`)
-- [x] System calls (`write`, `sleep`, `read`, `exit`)
-- [x] User pointer validation and fault isolation
 
 ## Build
 > [!NOTE]
