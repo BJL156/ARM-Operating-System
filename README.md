@@ -11,21 +11,29 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
 
 ### Features
 - [x] Bootloader
-- [x] UART
+- [x] Drivers
+  - [x] Universal Asynchronous Receiver-Transmitter (UART)
+  - [x] Generic Interrupt Controller (GIC)
+  - [x] Timer
 - [x] Exception handling
-- [x] GIC
-- [x] Timer
-- [x] Memory functions (`memcpy`, `memmove`, `memset`, `memcmp`)
-- [x] PMM
-- [x] Kernel heap (`kmalloc`, `kfree`)
-- [x] MMU
-- [x] Context switching and tasks
-- [x] Preemptive round-robin scheduler
-- [x] Task sleeping and dead task reaping
-- [x] User mode (EL0) execution
-- [x] System calls (`write`, `sleep`, `read`, `exit`)
-- [x] User pointer validation and fault isolation
-- [x] Shell 
+- [x] Memory management
+  - [x] Memory functions (`memcpy`, `memmove`, `memset`, `memcmp`)
+  - [x] Physical Memory Manager (PMM)
+  - [x] Memory Management Unit (MMU)
+  - [x] Kernel heap (`kmalloc`, `kfree`)
+- [x] Task scheduling
+  - [x] Context switching and tasks
+  - [x] Preemptive round-robin scheduler
+  - [x] Task sleeping and dead task reaping
+  - [x] Zombie and orphan tasks
+- [x] User mode (EL0) programs
+  - [x] User pointer validation and fault isolation
+  - [x] System calls (`write`, `sleep`, `read`, `exit`)
+  - [x] User standard library (`ulib.h`)
+  - [x] User syscall library (`usys.h`)
+  - [x] Shell (`shell.c`)
+  - [x] Echo (`echo.c`)
+  - [x] Hello world (`hello.c`)
 
 ## Build
 > [!NOTE]
@@ -40,7 +48,9 @@ Then build using the `Makefile`:
 ```bash
 make run
 ```
-This will automatically boot the OS using QEMU for virtualization.
+This will build the project then it will automatically boot the OS using QEMU for virtualization.
 
 ## Current Limitations
 - Currently supports only QEMU's `virt` machine.
+- Must use precompiled binaries for user programs.
+- Limited system calls for kernel.
