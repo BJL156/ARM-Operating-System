@@ -124,3 +124,7 @@ int elf_load(ASpace *aspace, const void *image, size_t size, uint64_t *entry) {
 
   return 0;
 }
+
+int elf_check(const void *image, size_t size) {
+  return header_ok(image, size) ? 0 : -1;
+}

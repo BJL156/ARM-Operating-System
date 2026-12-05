@@ -47,5 +47,6 @@ _Static_assert(sizeof(struct elf64_ehdr) == 64, "ehdr size");
 _Static_assert(sizeof(struct elf64_phdr) == 56, "phdr size");
 
 int elf_load(ASpace *aspace, const void *image, size_t size, uint64_t *entry);
+int elf_check(const void *image, size_t size);
 
 #endif

@@ -21,11 +21,18 @@ USER_ELFS := $(patsubst user/%.c,$(BUILD)/user/%.elf,$(wildcard user/*.c))
 
 DEPS := $(K_OBJS:.o=.d) $(USER_ELFS:.elf=.d)
 
+.SECONDARY:
+
 QEMU       := qemu-system-aarch64
 QEMU_FLAGS := -machine virt,gic-version=2 -cpu cortex-a72 -m 128M -nographic -kernel $(KERNEL)
 
 HOSTCC   := gcc
-FS_FILES := $(sort $(wildcard rootfs/*))
+USER_BINS := $(patsubst user/%.c,$(BUILD)/bin/%,$(wildcard user/*.c))
+FS_FILES  := $(sort $(wildcard rootfs/*)) $(USER_BINS)
+
+$(BUILD)/bin/%: $(BUILD)/user/%.elf
+	@mkdir -p $(dir $@)
+	cp $< $@
 
 $(BUILD)/tools/mkfs: tools/mkfs.c include/fs_format.h
 	@mkdir -p $(dir $@)
@@ -56,9 +63,7 @@ $(BUILD)/user/%.o: user/%.c
 	$(CC) $(USER_CFLAGS) -c $< -o $@
 
 $(BUILD)/user/%.elf: $(BUILD)/user/%.o user/user.ld
-	$(LD) -T user/user.ld -z max-page-size=4096 -o $@ $<
-
-$(BUILD)/kernel/proc/userprogs.S.o: $(USER_ELFS)
+	$(LD) -s -T user/user.ld -z max-page-size=4096 -o $@ $<
 
 run: $(KERNEL)
 	$(QEMU) $(QEMU_FLAGS)

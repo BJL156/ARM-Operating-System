@@ -6,10 +6,11 @@
 
 static const char *spawn_error(long e) {
   switch (e) {
-    case E_NOENT: return "Unknown program";
-    case E_2BIG:  return "Argument list too long";
-    case E_NOMEM: return "Out of memory";
-    default:      return "Spawn failed";
+    case E_NOENT:  return "Unknown program";
+    case E_2BIG:   return "Argument list too long";
+    case E_NOMEM:  return "Out of memory";
+    case E_NOEXEC: return "Not an executable";
+    default:       return "Spawn failed";
   }
 }
 

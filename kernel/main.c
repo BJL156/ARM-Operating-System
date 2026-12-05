@@ -8,7 +8,6 @@
 #include "panic.h"
 #include "pmm.h"
 #include "process.h"
-#include "progs.h"
 #include "sched.h"
 #include "sysreg.h"
 #include "task.h"
@@ -57,9 +56,12 @@ void kernel_main(void) {
   kprintf("Lookup nosuch: %p\n", (void *)fs_entry_lookup("nosuch"));
 
   sched_init();
-  const Prog *sh = prog_find("sh");
+  const FSEntry *sh = fs_entry_lookup("sh");
+  if (sh == NULL) {
+    panic("Kernel: No 'sh' in the filesystem.");
+  }
   const char *sh_argv[] = { "sh" };
-  sched_add(process_create(sh->start, sh->end - sh->start, "sh", 1, sh_argv));
+  sched_add(process_create(fs_data(sh), sh->size, "sh", 1, sh_argv));
 
   gic_init();
   uart_rx_init();

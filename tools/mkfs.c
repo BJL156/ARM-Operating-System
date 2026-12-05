@@ -19,7 +19,7 @@ static void die(const char *msg, const char *arg) {
 }
 
 static const char *base_name(const char *path) {
-  const char *slash = strchr(path, '/');
+  const char *slash = strrchr(path, '/');
   return slash ? slash + 1 : path;
 }
 

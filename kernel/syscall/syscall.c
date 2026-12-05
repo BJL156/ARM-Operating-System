@@ -1,6 +1,8 @@
 #include "syscall.h"
 
 #include "aspace.h"
+#include "elf.h"
+#include "fs.h"
 #include "kprintf.h"
 #include "irq.h"
 #include "memmap.h"
@@ -9,7 +11,6 @@
 #include "sysreg.h"
 #include "task.h"
 #include "process.h"
-#include "progs.h"
 #include "uart.h"
 
 #define MAX_ARGS 8
@@ -110,18 +111,16 @@ static long sys_spawn(uint64_t uargv) {
     return E_NOENT;
   }
 
-  const Prog *prog = prog_find(argv[0]);
-  if (prog == NULL) {
-    kprintf("Syscall: no program '%s' (argc %d).\n", argv[0], argc);
-    for (int i = 0; i < 8; i++) {
-      kprintf(" %x", (unsigned)(unsigned char)argv[0][i]);
-    }
-    kprintf("\n");
-
+  const FSEntry *entry = fs_entry_lookup(argv[0]);
+  if (entry == NULL) {
     return E_NOENT;
   }
+  
+  if (elf_check(fs_data(entry), entry->size) != 0) {
+    return E_NOEXEC;
+  }
 
-  Task *task = process_create(prog->start, prog->end - prog->start, prog->name, argc, argv);
+  Task *task = process_create(fs_data(entry), entry->size, entry->name, argc, argv);
   if (task == NULL) {
     return E_NOMEM;
   }
