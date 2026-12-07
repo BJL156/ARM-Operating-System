@@ -236,9 +236,8 @@ void _start(void) {
   for (;;) {
     u_puts("> ");
     int len = read_line(line, LINE_MAX);
-
     if (len < 0) {
-      u_puts("Adios.\r\n");
+      u_puts("Exiting shell.\r\n");
       usys_exit(0);
     }
 
@@ -257,6 +256,11 @@ void _start(void) {
       continue;
     }
 
+    if (u_strcmp(line, "exit") == 0) {
+      u_puts("Exiting shell.\r\n");
+      usys_exit(0);
+    }
+
     long pid = usys_spawn(argv);
     if (pid < 0) {
       u_puts(spawn_error(pid));
@@ -269,7 +273,7 @@ void _start(void) {
 
     long status = usys_wait(pid);
     if (status < 0) {
-      u_puts("wait failed.\r\n");
+      u_puts("Wait failed.\r\n");
     } else if (status != 0) {
       u_puts("Exit status ");
       u_putnum((unsigned long)status);

@@ -42,4 +42,13 @@ static inline long u_atoi(const char *s) {
   return i;
 }
 
+static inline int u_strcmp(const char *s1, const char *s2) {
+  while (*s1 && *s1 == *s2) {
+    s1++;
+    s2++;
+  }
+
+  return *s1 - *s2;
+}
+
 #endif
