@@ -38,19 +38,26 @@ static int tokenize(char *line, char *argv[], int max) {
   }
 
   argv[argc] = NULL;
+
   return argc;
 }
 
 enum {
-  KEY_NONE = 256, KEY_UP, KEY_DOWN, KEY_RIGHT, KEY_LEFT,
-  KEY_HOME, KEY_END, KEY_DELETE
+  KEY_NONE = 256,
+  KEY_UP,
+  KEY_DOWN,
+  KEY_RIGHT,
+  KEY_LEFT,
+  KEY_HOME,
+  KEY_END,
+  KEY_DELETE
 };
 
 static int read_byte(void) {
   char c;
   long n = usys_read(&c, 1);
   if (n < 0) {
-    u_puts("read failed\r\n");
+    u_puts("Read failed.\r\n");
     usys_exit(1);
   }
   return (n == 1) ? (unsigned char)c : -1;
@@ -60,7 +67,7 @@ static int read_key(void) {
   int b = read_byte();
   if (b == 0x01) return KEY_HOME;
   if (b == 0x05) return KEY_END;
-  if (b != 0x1b) return b;
+  if (b != 0x1B) return b;
 
   int c = read_byte();
   if (c == 'O') {
@@ -88,7 +95,7 @@ static int read_key(void) {
       if (!after_semicolon) num = num * 10 + (c - '0');
     } else if (c == ';') {
       after_semicolon = 1;
-    } else if (c >= 0x40 && c <= 0x7e) {
+    } else if (c >= 0x40 && c <= 0x7E) {
       break;
     }
   }
@@ -182,7 +189,7 @@ static int read_line(char *buf, int max) {
 
         break;
       }
-      case 0x7f:
+      case 0x7F:
       case 0x08: {
         if (pos > 0) {
           for (int i = pos - 1; i < len - 1; i++) {
@@ -212,7 +219,7 @@ static int read_line(char *buf, int max) {
         break;
       }
       default: {
-        if (k >= 0x20 && k <= 0x7e && len < max - 1) {
+        if (k >= 0x20 && k <= 0x7E && len < max - 1) {
           for (int i = len; i > pos; i--) {
             buf[i] = buf[i - 1];
           }
@@ -254,11 +261,6 @@ void _start(void) {
 
     if (argc == 0) {
       continue;
-    }
-
-    if (u_strcmp(line, "exit") == 0) {
-      u_puts("Exiting shell.\r\n");
-      usys_exit(0);
     }
 
     long pid = usys_spawn(argv);
