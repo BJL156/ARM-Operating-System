@@ -29,11 +29,11 @@ AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https
 - [x] User mode (EL0) programs
   - [x] User pointer validation and fault isolation
   - [x] System calls (`write`, `sleep`, `read`, `exit`)
-  - [x] User standard library (`ulib.h`)
-  - [x] User syscall library (`usys.h`)
-  - [x] Shell (`shell.c`)
-  - [x] Echo (`echo.c`)
-  - [x] Hello world (`hello.c`)
+  - [x] User standard library (`./user/ulib.h`)
+  - [x] User syscall library (`./user/usys.h`)
+  - [x] Shell (`./user/sh.c`)
+  - [x] Echo (`./user/echo.c`)
+  - [x] Hello world (`./user/hello.c`)
 
 ## Build
 > [!NOTE]
