@@ -34,7 +34,7 @@ Then build using the `Makefile`:
 ```bash
 make run
 ```
-This will build the project then it will automatically boot the OS using QEMU for virtualization.
+This will build the operating system including host-side tool utilities `./tools` then it will automatically execute the tools and boot the OS using QEMU for virtualization.
 
 ## Usage
 Once QEMU boots into the shell, you can spawn user programs directly:
