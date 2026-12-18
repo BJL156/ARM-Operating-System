@@ -9,31 +9,17 @@ The goal of this project is to be able to run user programs that can run using p
 
 AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https://github.com/BJL156#aarch64-toolchain-roadmap) that I have been developing.
 
-### Features
-- [x] Bootloader
-- [x] Drivers
-  - [x] Universal Asynchronous Receiver-Transmitter (UART)
-  - [x] Generic Interrupt Controller (GIC)
-  - [x] Timer
-- [x] Exception handling
-- [x] Memory management
-  - [x] Memory functions (`memcpy`, `memmove`, `memset`, `memcmp`)
-  - [x] Physical Memory Manager (PMM)
-  - [x] Memory Management Unit (MMU)
-  - [x] Kernel heap (`kmalloc`, `kfree`)
-- [x] Task scheduling
-  - [x] Context switching and tasks
-  - [x] Preemptive round-robin scheduler
-  - [x] Task sleeping and dead task reaping
-  - [x] Zombie and orphan tasks
-- [x] User mode (EL0) programs
-  - [x] User pointer validation and fault isolation
-  - [x] System calls (`write`, `sleep`, `read`, `exit`)
-  - [x] User standard library (`./user/ulib.h`)
-  - [x] User syscall library (`./user/usys.h`)
-  - [x] Shell (`./user/sh.c`)
-  - [x] Echo (`./user/echo.c`)
-  - [x] Hello world (`./user/hello.c`)
+## Supported OS Features
+The operating system currently supports:
+- Bootloader and exception vector setup.
+- Drivers for the PL011 UART, GICv2 interrupt controller, and ARM generic timer.
+- Physical Memory Manager (PMM) and kernel heap allocator.
+- Three-level page tables (L1–L3) with `ASpace` process isolation.
+- Preemptive round-robin task scheduler with 10ms timer preemption, sleeping, blocking/waking, and task reaping.
+- ELF64 loader and process creation.
+- System calls (`write`, `read`, `sleep`, `exit`, `getpid`, `spawn`, `wait`).
+- Host-side filesystem image builder (`tools/mkfs.c`).
+- User-mode (`EL0`) shell and utilities (`sh`, `echo`, `hello`, `fail`, `crash`) with `./user/ulib.h` and `./user/usys.h`.
 
 ## Build
 > [!NOTE]
@@ -49,6 +35,43 @@ Then build using the `Makefile`:
 make run
 ```
 This will build the project then it will automatically boot the OS using QEMU for virtualization.
+
+## Usage
+Once QEMU boots into the shell, you can spawn user programs directly:
+```bash
+<command>
+  sh      Interactive shell.
+  hello   Prints a hello world message.
+  echo    Echoes text output.
+  fail    Exits with a non-zero status code.
+  crash   Triggers a user-space fault to test kernel isolation.
+```
+
+## Example
+### Build and Run
+```bash
+$ make run
+```
+### Execute user programs
+```bash
+> hello
+hello from pid 2
+hello from pid 2
+hello from pid 2
+hello: exit(0)
+Task hello exited.
+> fail
+Failing test processing, failing on exit code 7.
+fail: exit(7)
+Task fail exited.
+Exit status 7.
+> crash
+Going to crash by modifying 0x1000.
+User fault in crash: class 0x24, ESR 0x92000046
+  ELR 0x100000040, FAR 0x1000
+Task crash exited.
+Exit status 139.
+```
 
 ## Current Limitations
 - Currently supports only QEMU's `virt` machine.
