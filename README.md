@@ -52,7 +52,7 @@ Once QEMU boots into the shell, you can spawn user programs directly:
 ```bash
 $ make run
 ```
-### Execute user programs
+### Execute Inside the OS
 ```bash
 > hello
 hello from pid 2
@@ -72,6 +72,8 @@ User fault in crash: class 0x24, ESR 0x92000046
 Task crash exited.
 Exit status 139.
 ```
+> [!TIP]
+> Press CTRL and A then press X to exit QEMU.
 
 ## Current Limitations
 - Currently supports only QEMU's `virt` machine.
