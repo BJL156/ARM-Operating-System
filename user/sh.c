@@ -244,7 +244,7 @@ void _start(void) {
     u_puts("> ");
     int len = read_line(line, LINE_MAX);
     if (len < 0) {
-      u_puts("Exiting shell.\r\n");
+      u_puts("\nExiting shell.\r\n");
       usys_exit(0);
     }
 

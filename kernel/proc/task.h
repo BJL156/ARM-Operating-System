@@ -2,6 +2,7 @@
 #define TASK_H
 
 #include "aspace.h"
+#include "fs_format.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -12,6 +13,13 @@ typedef struct {
   uint64_t lr;
   uint64_t sp;
 } CPUContext;
+
+#define MAX_FILES 8
+
+typedef struct {
+  const FSEntry *entry;
+  uint32_t offset;
+} OpenFile;
 
 #define TASK_STACK_SIZE 8192
 
@@ -40,6 +48,7 @@ typedef struct Task {
   int collected;
   uint64_t user_argc;
   uint64_t user_argv;
+  OpenFile files[MAX_FILES];
 } Task;
 
 Task *task_create(void (*fn)(void *), void *arg, const char *name);

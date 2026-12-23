@@ -15,15 +15,29 @@
 
 #define MAX_ARGS 8
 #define ARG_LEN  64
+#define FD_FIRST 3
 
-static long sys_write(const char *buf, uint64_t len) {
+static OpenFile *fd_lookup(long fd) {
+  if (fd < FD_FIRST || fd >= FD_FIRST + MAX_FILES) {
+    return NULL;
+  }
+
+  OpenFile *open_file = &sched_current()->files[fd - FD_FIRST];
+  return open_file->entry ? open_file : NULL;
+}
+
+static long sys_write(long fd, const char *buf, uint64_t len) {
+  if (fd != 1 && fd != 2) {
+    return E_BADF;
+  }
+
   if (len > 4096) {
     len = 4096;
   }
 
   if (!aspace_user_ok(sched_current()->aspace, (uint64_t)buf, len, 0)) {
     kprintf("Syscall: bad user pointer from %s.\n", sched_current()->name);
-    return -1;
+    return E_FAULT;
   }
 
   for (uint64_t i = 0; i < len; i++) {
@@ -33,7 +47,11 @@ static long sys_write(const char *buf, uint64_t len) {
   return (long)len;
 }
 
-static long sys_read(char *buf, uint64_t len) {
+static long sys_read(long fd, char *buf, uint64_t len) {
+  if (fd != 0 && fd_lookup(fd) == NULL) {
+    return E_BADF;
+  }
+
   if (len > 4096) {
     len = 4096;
   }
@@ -44,18 +62,28 @@ static long sys_read(char *buf, uint64_t len) {
 
   if (!aspace_user_ok(sched_current()->aspace, (uint64_t)buf, len, 1)) {
     kprintf("Syscall: bad user pointer from %s.\n", sched_current()->name);
-    return -1;
+    return E_FAULT;
   }
 
-  buf[0] = (char)uart_getc();
-  uint64_t n = 1;
-  while (n < len) {
-    int c = uart_getc_nb();
-    if (c < 0) {
-      break;
+  if (fd == 0) {
+    buf[0] = (char)uart_getc();
+    uint64_t n = 1;
+    while (n < len) {
+      int c = uart_getc_nb();
+      if (c < 0) {
+        break;
+      }
+      buf[n++] = (char)c;
     }
-    buf[n++] = (char)c;
+    return (long)n;
   }
+
+  OpenFile *open_file = fd_lookup(fd);
+  uint32_t left = open_file->entry->size - open_file->offset;
+  uint64_t n = len < left ? len : left;
+  memcpy(buf, fs_data(open_file->entry) + open_file->offset, (size_t)n);
+  open_file->offset += (uint32_t)n;
+
   return (long)n;
 }
 
@@ -154,14 +182,68 @@ static long sys_wait(uint64_t pid) {
   return ret;
 }
 
+static long sys_open(const char *uname) {
+  char name[FS_NAME_MAX];
+  long n = copy_user_str(name, sizeof(name), uname);
+  if (n < 0) {
+    return n;
+  }
+
+  const FSEntry *entry = fs_entry_lookup(name);
+  if (entry == NULL) {
+    return E_NOENT;
+  }
+
+  Task *task = sched_current();
+  for (int i = 0; i < MAX_FILES; i++) {
+    if (task->files[i].entry == NULL) {
+      task->files[i].entry = entry;
+      task->files[i].offset = 0;
+
+      return FD_FIRST + i;
+    }
+  }
+
+  return E_MFILE;
+}
+
+static long sys_close(long fd) {
+  OpenFile *open_file = fd_lookup(fd);
+  if (open_file == NULL) {
+    return E_BADF;
+  }
+
+  open_file->entry = NULL;
+  open_file->offset = 0;
+
+  return 0;
+}
+
+static long sys_readdir(uint64_t index, DirEnt *out) {
+  if (!aspace_user_ok(sched_current()->aspace, (uint64_t)out, sizeof(*out), 1)) {
+    return E_FAULT;
+  }
+
+  if (index >= fs_count()) {
+    return E_NOENT;
+  }
+
+  const FSEntry *entry = fs_entry_at((uint32_t)index);
+  memcpy(out->name, entry->name, FS_NAME_MAX);
+  out->size = entry->size;
+
+  return 0;
+}
+
 void syscall_dispatch(TrapFrame *trap_frame) {
   uint64_t a0 = trap_frame->x[0];
   uint64_t a1 = trap_frame->x[1];
+  uint64_t a2 = trap_frame->x[2];
   long ret = -1;
 
   switch (trap_frame->x[8]) {
     case SYS_WRITE: {
-      ret = sys_write((const char *)a0, a1);
+      ret = sys_write((long)a0, (const char *)a1, a2);
       break;
     }
     case SYS_SLEEP: {
@@ -179,7 +261,7 @@ void syscall_dispatch(TrapFrame *trap_frame) {
       break;
     }
     case SYS_READ: {
-      ret = sys_read((char *)a0, a1);
+      ret = sys_read((long)a0, (char *)a1, a2);
       break;
     }
     case SYS_SPAWN: {
@@ -188,6 +270,22 @@ void syscall_dispatch(TrapFrame *trap_frame) {
     }
     case SYS_WAIT: {
       ret = sys_wait(a0);
+      break;
+    }
+    case SYS_OPEN: {
+      ret = sys_open((const char *)a0);
+      break;
+    }
+    case SYS_CLOSE: {
+      ret = sys_close((long)a0);
+      break;
+    }
+    case SYS_READDIR: {
+      ret = sys_readdir(a0, (DirEnt *)a1);
+      break;
+    }
+    default: {
+      kprintf("Syscall: Unknown number %lu from %s.\n", trap_frame->x[8], sched_current()->name);
       break;
     }
   }

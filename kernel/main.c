@@ -40,12 +40,6 @@ void kernel_main(void) {
     panic("Kernel: Bad filesystem image.");
   }
 
-  kprintf("Files:\n");
-  for (uint32_t i = 0; i < fs_count(); i++) {
-    const FSEntry *entry = fs_entry_at(i);
-    kprintf("  %s  %lu bytes\n", entry->name, (uint64_t)entry->size);
-  }
-
   const FSEntry *entry = fs_entry_lookup("hello.txt");
   if (entry != NULL) {
     for (uint32_t i = 0; i < entry->size; i++) {

@@ -19,8 +19,16 @@ USER_INLINE long usys_call3(long n, long a, long b, long c) {
   return x0;
 }
 
+USER_INLINE long usys_readfd(long fd, char *buf, size_t len) {
+  return usys_call3(SYS_READ, fd, (long)buf, (long)len);
+}
+
+USER_INLINE long usys_writefd(long fd, const char *buf, size_t len) {
+  return usys_call3(SYS_WRITE, fd, (long)buf, (long)len);
+}
+
 USER_INLINE long usys_write(const char *buf, size_t len) {
-  return usys_call3(SYS_WRITE, (long)buf, (long)len, 0);
+  return usys_writefd(1, buf, len);
 }
 
 USER_INLINE long usys_sleep(long ms) {
@@ -40,7 +48,7 @@ USER_INLINE long usys_getpid(void) {
 }
 
 USER_INLINE long usys_read(char *buf, size_t len) {
-  return usys_call3(SYS_READ, (long)buf, (long)len, 0);
+  return usys_readfd(0, buf, len);
 }
 
 USER_INLINE long usys_spawn(char *const *argv) {
@@ -49,6 +57,18 @@ USER_INLINE long usys_spawn(char *const *argv) {
 
 USER_INLINE long usys_wait(long pid) {
   return usys_call3(SYS_WAIT, pid, 0, 0);
+}
+
+USER_INLINE long usys_open(const char *name) {
+  return usys_call3(SYS_OPEN, (long)name, 0, 0);
+}
+
+USER_INLINE long usys_close(long fd) {
+  return usys_call3(SYS_CLOSE, fd, 0, 0);
+}
+
+USER_INLINE long usys_readdir(long index, DirEnt *out) {
+  return usys_call3(SYS_READDIR, index, (long)out, 0);
 }
 
 #endif
