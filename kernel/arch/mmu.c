@@ -63,17 +63,17 @@ static uint64_t *walk(uint64_t *l1, uint64_t va, int create) {
 
 void map_page(uint64_t *l1, uint64_t va, uint64_t pa, uint64_t flags) {
   if ((va & 0xFFF) || (pa & 0xFFF)) {
-    panic("MMU: address not page-aligned.");
+    panic("MMU: Address not page-aligned.");
   }
 
   uint64_t *entry = walk(l1, va, 1);
   if (entry == NULL) {
-    panic("MMU: walk failed.");
+    panic("MMU: Walk failed.");
   }
 
   if (*entry & PTE_VALID) {
-    kprintf("MMU: page already mapped: 0x%lx.\n", va);
-    panic("MMU: page already mapped.");
+    kprintf("MMU: Page already mapped: 0x%lx.\n", va);
+    panic("MMU: Page already mapped.");
   }
 
   *entry = pa | flags | PTE_PAGE;
@@ -81,7 +81,7 @@ void map_page(uint64_t *l1, uint64_t va, uint64_t pa, uint64_t flags) {
 
 void map_range(uint64_t *l1, uint64_t va, uint64_t pa, uint64_t size, uint64_t flags) {
   if (size & 0xFFF) {
-    panic("MMU: size not page-aligned.");
+    panic("MMU: Size not page-aligned.");
   }
 
   for (uint64_t off = 0; off < size; off += 4096) {
@@ -104,9 +104,9 @@ void mmu_enable(void) {
 static void show_entry(const char *name, uint64_t l1[], uint64_t va) {
   uint64_t *e = walk(l1, va, 0);
   if (e == NULL) {
-    kprintf("%s (0x%lx): not mapped\n", name, va);
+    kprintf("%s (0x%lx):\tnot mapped\n", name, va);
   } else {
-    kprintf("%s (0x%lx): 0x%lx\n", name, va, *e);
+    kprintf("%s (0x%lx):\t0x%lx\n", name, va, *e);
   }
 }
 
@@ -119,7 +119,7 @@ uint64_t *mmu_kernel_l1(void) {
 void mmu_init(void) {
   uint64_t *l1 = pmm_alloc_zeroed();
   if (l1 == NULL) {
-    panic("MMU: out of memory for L1 table.");
+    panic("MMU: Out of memory for L1 table.");
   }
 
   kernel_l1 = l1;

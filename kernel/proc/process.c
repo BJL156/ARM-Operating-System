@@ -42,7 +42,7 @@ Task *process_create(const void *image, size_t size, const char *name, int argc,
   uint64_t entry;
 
   if (elf_load(aspace, image, size, &entry) != 0) {
-    kprintf("Process: bad ELF for %s.\n", name);
+    kprintf("Process: Bad ELF for %s.\n", name);
 
     aspace_destroy(aspace);
     return NULL;

@@ -18,7 +18,7 @@ static uintptr_t heap_end;
 
 void kheap_init(uintptr_t start, size_t size) {
   if ((start & 15) || size < sizeof(Block) + 16) {
-    panic("KHeap: bad region.");
+    panic("KHeap: Bad region.");
   }
 
   heap_head = (Block *)start;
@@ -54,7 +54,7 @@ static void *kmalloc_unlocked(size_t size) {
 
   for (Block *block = heap_head; block != NULL; block = block->next) {
     if (block->magic != BLOCK_MAGIC) {
-      panic("KHeap: corrupted block magic value.");
+      panic("KHeap: Corrupted block magic value.");
     }
 
     if (block->free && block->size >= size) {
@@ -96,17 +96,17 @@ static void kfree_unlocked(void *ptr) {
 
   uintptr_t addr = (uintptr_t)ptr;
   if ((addr & 15) || addr < (uintptr_t)heap_head + sizeof(Block) || addr >= heap_end) {
-    panic("KHeap: pointer is outside of the heap.");
+    panic("KHeap: Pointer is outside of the heap.");
   }
 
   Block *block = (Block *)ptr - 1;
 
   if (block->magic != BLOCK_MAGIC) {
-    panic("KHeap: bad pointer or corrupted header.");
+    panic("KHeap: Bad pointer or corrupted header.");
   }
 
   if (block->free) {
-    panic("KHeap: double free.");
+    panic("KHeap: Double free.");
   }
 
   block->free = 1;

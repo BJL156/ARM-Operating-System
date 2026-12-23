@@ -36,7 +36,7 @@ static long sys_write(long fd, const char *buf, uint64_t len) {
   }
 
   if (!aspace_user_ok(sched_current()->aspace, (uint64_t)buf, len, 0)) {
-    kprintf("Syscall: bad user pointer from %s.\n", sched_current()->name);
+    kprintf("Syscall: Bad user pointer from %s.\n", sched_current()->name);
     return E_FAULT;
   }
 

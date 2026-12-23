@@ -1,5 +1,4 @@
 #include "fs.h"
-#include "fs_format.h"
 #include "gic.h"
 #include "kheap.h"
 #include "kprintf.h"
@@ -10,7 +9,6 @@
 #include "process.h"
 #include "sched.h"
 #include "sysreg.h"
-#include "task.h"
 #include "timer.h"
 #include "uart.h"
 
@@ -39,15 +37,6 @@ void kernel_main(void) {
   if (fs_init(fs_image_start, fs_image_end - fs_image_start) != 0) {
     panic("Kernel: Bad filesystem image.");
   }
-
-  const FSEntry *entry = fs_entry_lookup("hello.txt");
-  if (entry != NULL) {
-    for (uint32_t i = 0; i < entry->size; i++) {
-      uart_putc((char)fs_data(entry)[i]);
-    }
-  }
-
-  kprintf("Lookup nosuch: %p\n", (void *)fs_entry_lookup("nosuch"));
 
   sched_init();
   const FSEntry *sh = fs_entry_lookup("sh");

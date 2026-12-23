@@ -49,7 +49,7 @@ void yield(void) {
 
   if (next == prev) {
     if (prev->state == TASK_DEAD) {
-      panic("Sched: no runnable tasks.");
+      panic("Sched: No runnable tasks.");
     }
 
     irq_restore(flags);

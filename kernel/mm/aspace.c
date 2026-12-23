@@ -19,7 +19,7 @@ ASpace *aspace_create(void) {
   uint64_t *l1 = pmm_alloc();
 
   if (aspace == NULL || l1 == NULL) {
-    panic("ASpace: out of memory.");
+    panic("ASpace: Out of memory.");
   }
 
   memcpy(l1, mmu_kernel_l1(), 4096);
@@ -29,7 +29,7 @@ ASpace *aspace_create(void) {
 
 void aspace_map(ASpace *aspace, uint64_t va, uint64_t pa, uint64_t flags) {
   if (va < USER_VA_BASE) {
-    panic("ASpace: user mapping below USER_VA_BASE.");
+    panic("ASpace: User mapping below USER_VA_BASE.");
   }
 
   map_page(aspace->l1, va, pa, flags);
@@ -73,7 +73,7 @@ int aspace_user_ok(ASpace *aspace, uint64_t va, uint64_t len, int write) {
 
 void aspace_destroy(ASpace *aspace) {
   if (aspace == &kernel_aspace) {
-    panic("ASpace: cannot destroy the kernel space.");
+    panic("ASpace: Can't destroy the kernel space.");
   }
 
   uint64_t lo = (USER_VA_BASE >> 30) & 0x1FF;

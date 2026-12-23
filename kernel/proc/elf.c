@@ -8,7 +8,7 @@
 #define PAGE 4096UL
 
 #define FAIL(code) do { \
-  kprintf("ELF: fail %d (seg vaddr 0x%lx).\n", (code), ph->p_vaddr); \
+  kprintf("ELF: Fail %d (seg vaddr 0x%lx).\n", (code), ph->p_vaddr); \
   return -1; \
 } while (0)
 
@@ -102,7 +102,7 @@ int elf_load(ASpace *aspace, const void *image, size_t size, uint64_t *entry) {
   const struct elf64_ehdr *eh = image;
 
   if (!header_ok(eh, size)) {
-    kprintf("ELF: bad header (size %lu).\n", (uint64_t)size);
+    kprintf("ELF: Bad header (size %lu).\n", (uint64_t)size);
     return -1;
   }
 

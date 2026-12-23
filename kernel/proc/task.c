@@ -11,7 +11,7 @@ extern void task_entry_trampoline(void);
 static uint64_t next_task_id = 1;
 
 Task *task_create(void (*fn)(void *), void *arg, const char *name) {
-  Task *task =  kmalloc(sizeof(Task));
+  Task *task = kmalloc(sizeof(Task));
   void *stack = kmalloc(TASK_STACK_SIZE);
 
   if (task == NULL || stack == NULL) {
@@ -41,11 +41,10 @@ Task *task_create(void (*fn)(void *), void *arg, const char *name) {
 void task_exit(void) {
   Task *task = sched_current();
   
-  kprintf("Task %s exited.\n", task->name);
   task->state = TASK_DEAD;
   sched_wake(task);
 
   yield();
 
-  panic("Task: dead task resumed.");
+  panic("Task: Dead task resumed.");
 }

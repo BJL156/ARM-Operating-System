@@ -69,7 +69,7 @@ static void pmm_free_unlocked(void *ptr) {
   }
 
   if ((uintptr_t)ptr & (PAGE_SIZE - 1)) {
-    panic("Misaligned page pointer.");
+    panic("PMM: Misaligned page pointer.");
   }
 
   FreePage *page = (FreePage *)ptr;
