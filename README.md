@@ -40,11 +40,11 @@ This will build the operating system including host-side tool utilities `./tools
 Once QEMU boots into the shell, you can spawn user programs directly:
 ```bash
 <command>
-  sh      Interactive shell.
-  hello   Prints a hello world message.
-  echo    Echoes text output.
-  fail    Exits with a non-zero status code.
-  crash   Triggers a user-space fault to test kernel isolation.
+  sh               Interactive shell.
+  hello            Prints a hello world message.
+  echo <text...>   Echoes text output.
+  ls               Prints all files in the image file.
+  cat <file>       Prints out file.
 ```
 
 ## Example
