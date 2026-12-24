@@ -29,11 +29,21 @@ void _start(void) {
   show("open nosuch", usys_open("nosuch"));
   show("open bad ptr", usys_open((const char *)0x1000));
 
-  long last = 0;
-  for (int i = 0; i < 10; i++) {
-    last = usys_open("hello.txt");
+  long opened = 0;
+  long err = 0;
+  for (int i = 0; i < 32; i++) {
+    long r = usys_open("hello.txt");
+    if (r < 0) {
+      err = r;
+      break;
+    }
+    opened++;
   }
-  show("10th open", last);
+  show("opens before full", opened);
+  show("full error", err);
+
+  static char *const bad_argv[] = { "echo", (char *)0x1000, NULL };
+  show("spawn bad arg", usys_spawn(bad_argv));
 
   usys_exit(0);
 }

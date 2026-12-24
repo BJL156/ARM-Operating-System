@@ -125,7 +125,7 @@ static long sys_spawn(uint64_t uargv) {
       return E_2BIG;
     }
 
-    int n = copy_user_str(args[argc], ARG_LEN, (const char *)ptr) < 0;
+    long n = copy_user_str(args[argc], ARG_LEN, (const char *)ptr);
     if (n < 0) {
       return n;
     }
