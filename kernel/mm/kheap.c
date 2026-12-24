@@ -118,3 +118,27 @@ void kfree(void *ptr) {
   kfree_unlocked(ptr);
   irq_restore(flags);
 }
+
+static size_t kheap_free_bytes_unlocked(void) {
+  size_t sum = 0;
+
+  Block *block = heap_head;
+
+  while (block != NULL) {
+    if (block->free) {
+      sum += block->size;
+    }
+
+    block = block->next;
+  }
+
+  return sum;
+}
+
+size_t kheap_free_bytes(void) {
+  uint64_t flags = irq_save();
+  size_t bytes = kheap_free_bytes_unlocked();
+  irq_restore(flags);
+
+  return bytes;
+}

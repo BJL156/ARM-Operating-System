@@ -4,6 +4,7 @@
 #include "kprintf.h"
 #include "mem.h"
 #include "panic.h"
+#include "pipe.h"
 
 File *file_alloc(enum FileType type, int flags) {
   File *file = kmalloc(sizeof(File));
@@ -47,6 +48,10 @@ void file_close(File *file) {
   irq_restore(flags);
 
   if (left == 0) {
+    if (file->type == FILE_PIPE && file->pipe != NULL) {
+      pipe_close_end(file->pipe, file->flags);
+    }
+
     kfree(file);
   }
 }

@@ -6,6 +6,8 @@
 #include "mmu.h"
 #include "sched.h"
 
+#include "file.h"
+#include "kheap.h"
 #include "mem.h"
 #include "pmm.h"
 #include "user.h"
@@ -24,6 +26,22 @@ static size_t arg_len(const char *s) {
   }
 
   return n;
+}
+
+static int task_open_console(Task *task) {
+  task->fds[0] = file_alloc(FILE_CONSOLE, F_READ);
+  if (task->fds[0] == NULL) {
+    return -1;
+  }
+
+  task->fds[1] = file_alloc(FILE_CONSOLE, F_WRITE);
+  if (task->fds[1] == NULL) {
+    return -1;
+  }
+
+  task->fds[2] = file_dup(task->fds[1]);
+
+  return 0;
 }
 
 Task *process_create(const void *image, size_t size, const char *name, int argc, const char *const *argv) {
@@ -85,6 +103,15 @@ Task *process_create(const void *image, size_t size, const char *name, int argc,
     aspace_destroy(aspace);
     return NULL;
   }
+
+  if (task_open_console(task) != 0) {
+    close_all_files(task);
+    kfree(task->stack);
+    kfree(task);
+    aspace_destroy(aspace);
+    return NULL;
+  }
+
   task->parent_id = sched_current()->id;
 
   task->aspace = aspace;

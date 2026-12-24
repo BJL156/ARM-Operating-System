@@ -10,6 +10,13 @@ extern void task_entry_trampoline(void);
 
 static uint64_t next_task_id = 1;
 
+void close_all_files(Task *task) {
+  for (int i = 0; i < MAX_FDS; i++) {
+    file_close(task->fds[i]);
+    task->fds[i] = NULL;
+  }
+}
+
 Task *task_create(void (*fn)(void *), void *arg, const char *name) {
   Task *task = kmalloc(sizeof(Task));
   void *stack = kmalloc(TASK_STACK_SIZE);
@@ -41,6 +48,8 @@ Task *task_create(void (*fn)(void *), void *arg, const char *name) {
 void task_exit(void) {
   Task *task = sched_current();
   
+  close_all_files(task);
+
   task->state = TASK_DEAD;
   sched_wake(task);
 

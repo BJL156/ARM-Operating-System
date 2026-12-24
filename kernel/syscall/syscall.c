@@ -15,19 +15,18 @@
 
 #define MAX_ARGS 8
 #define ARG_LEN  64
-#define FD_FIRST 3
 
-static OpenFile *fd_lookup(long fd) {
-  if (fd < FD_FIRST || fd >= FD_FIRST + MAX_FILES) {
+static File *fd_lookup(long fd) {
+  if (fd < 0 || fd >= MAX_FDS) {
     return NULL;
   }
 
-  OpenFile *open_file = &sched_current()->files[fd - FD_FIRST];
-  return open_file->entry ? open_file : NULL;
+  return sched_current()->fds[fd];
 }
 
 static long sys_write(long fd, const char *buf, uint64_t len) {
-  if (fd != 1 && fd != 2) {
+  File *file = fd_lookup(fd);
+  if (file == NULL || !(file->flags & F_WRITE)) {
     return E_BADF;
   }
 
@@ -40,6 +39,10 @@ static long sys_write(long fd, const char *buf, uint64_t len) {
     return E_FAULT;
   }
 
+  if (file->type != FILE_CONSOLE) {
+    return E_BADF;
+  }
+
   for (uint64_t i = 0; i < len; i++) {
     uart_putc(buf[i]);
   }
@@ -48,7 +51,8 @@ static long sys_write(long fd, const char *buf, uint64_t len) {
 }
 
 static long sys_read(long fd, char *buf, uint64_t len) {
-  if (fd != 0 && fd_lookup(fd) == NULL) {
+  File *file = fd_lookup(fd);
+  if (file == NULL || !(file->flags & F_READ)) {
     return E_BADF;
   }
 
@@ -61,30 +65,34 @@ static long sys_read(long fd, char *buf, uint64_t len) {
   }
 
   if (!aspace_user_ok(sched_current()->aspace, (uint64_t)buf, len, 1)) {
-    kprintf("Syscall: bad user pointer from %s.\n", sched_current()->name);
+    kprintf("Syscall: Bad user pointer from %s.\n", sched_current()->name);
     return E_FAULT;
   }
 
-  if (fd == 0) {
-    buf[0] = (char)uart_getc();
-    uint64_t n = 1;
-    while (n < len) {
-      int c = uart_getc_nb();
-      if (c < 0) {
-        break;
+  switch (file->type) {
+    case FILE_CONSOLE: {
+      buf[0] = (char)uart_getc();
+      uint64_t n = 1;
+      while (n < len) {
+        int c = uart_getc_nb();
+        if (c < 0) {
+          break;
+        }
+        buf[n++] = (char)c;
       }
-      buf[n++] = (char)c;
+      return (long)n;
     }
-    return (long)n;
+    case FILE_FS: {
+      uint32_t left = file->entry->size - file->offset;
+      uint64_t n = len < left ? len : left;
+      memcpy(buf, fs_data(file->entry) + file->offset, (size_t)n);
+      file->offset += (uint32_t)n;
+      return (long)n;
+    }
+    default: {
+      return E_BADF;
+    }
   }
-
-  OpenFile *open_file = fd_lookup(fd);
-  uint32_t left = open_file->entry->size - open_file->offset;
-  uint64_t n = len < left ? len : left;
-  memcpy(buf, fs_data(open_file->entry) + open_file->offset, (size_t)n);
-  open_file->offset += (uint32_t)n;
-
-  return (long)n;
 }
 
 static long copy_user_str(char *dst, int max, const char *src) {
@@ -195,12 +203,16 @@ static long sys_open(const char *uname) {
   }
 
   Task *task = sched_current();
-  for (int i = 0; i < MAX_FILES; i++) {
-    if (task->files[i].entry == NULL) {
-      task->files[i].entry = entry;
-      task->files[i].offset = 0;
+  for (int i = 0; i < MAX_FDS; i++) {
+    if (task->fds[i] == NULL) {
+      File *file = file_alloc(FILE_FS, F_READ);
+      if (file == NULL) {
+        return E_NOMEM;
+      }
 
-      return FD_FIRST + i;
+      file->entry = entry;
+      task->fds[i] = file;
+      return i;
     }
   }
 
@@ -208,13 +220,13 @@ static long sys_open(const char *uname) {
 }
 
 static long sys_close(long fd) {
-  OpenFile *open_file = fd_lookup(fd);
-  if (open_file == NULL) {
+  File *file = fd_lookup(fd);
+  if (file == NULL) {
     return E_BADF;
   }
 
-  open_file->entry = NULL;
-  open_file->offset = 0;
+  file_close(file);
+  sched_current()->fds[fd] = NULL;
 
   return 0;
 }

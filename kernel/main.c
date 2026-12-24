@@ -6,6 +6,7 @@
 #include "memmap.h"
 #include "mmu.h"
 #include "panic.h"
+#include "pipe.h"
 #include "pmm.h"
 #include "process.h"
 #include "sched.h"
@@ -46,23 +47,6 @@ void kernel_main(void) {
   }
   const char *sh_argv[] = { "sh" };
   sched_add(process_create(fs_data(sh), sh->size, "sh", 1, sh_argv));
-
-  File *a = file_alloc(FILE_FS, F_READ);
-  kprintf("alloc: refs=%d offset=%lu\n", a->refs, (uint64_t)a->offset);
-
-  File *b = file_dup(a);
-  kprintf("dup: same=%d refs=%d\n", b == a, a->refs);
-
-  file_close(b);
-  kprintf("one close: refs=%d\n", a->refs);
-
-  file_close(a);
-  File *c = file_alloc(FILE_CONSOLE, F_WRITE);
-  kprintf("reuse: same=%d refs=%d\n", c == a, c->refs);
-
-  file_close(c);
-  file_close(NULL);
-  kprintf("dup(NULL)=%p\n", (void *)file_dup(NULL));
 
   gic_init();
   uart_rx_init();
