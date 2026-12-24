@@ -13,6 +13,7 @@
 #define SYS_OPEN    8
 #define SYS_CLOSE   9
 #define SYS_READDIR 10
+#define SYS_PIPE    11
 
 #define E_FAULT  (-1)
 #define E_NOENT  (-2)
@@ -21,6 +22,7 @@
 #define E_NOEXEC (-5)
 #define E_BADF   (-6)
 #define E_MFILE  (-7)
+#define E_PIPE   (-8)
 
 typedef struct {
   char name[FS_NAME_MAX];

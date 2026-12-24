@@ -10,6 +10,7 @@
 #include "syscall_abi.h"
 #include "sysreg.h"
 #include "task.h"
+#include "pipe.h"
 #include "process.h"
 #include "uart.h"
 
@@ -39,8 +40,20 @@ static long sys_write(long fd, const char *buf, uint64_t len) {
     return E_FAULT;
   }
 
-  if (file->type != FILE_CONSOLE) {
-    return E_BADF;
+  switch (file->type) {
+    case FILE_CONSOLE: {
+      for (uint64_t i = 0; i < len; i++) {
+        uart_putc(buf[i]);
+      }
+
+      return (long)len;
+    }
+    case FILE_PIPE: {
+      return pipe_write(file->pipe, buf, len);
+    }
+    default: {
+      return E_BADF;
+    }
   }
 
   for (uint64_t i = 0; i < len; i++) {
@@ -88,6 +101,9 @@ static long sys_read(long fd, char *buf, uint64_t len) {
       memcpy(buf, fs_data(file->entry) + file->offset, (size_t)n);
       file->offset += (uint32_t)n;
       return (long)n;
+    }
+    case FILE_PIPE: {
+      return pipe_read(file->pipe, buf, len);
     }
     default: {
       return E_BADF;
@@ -247,6 +263,46 @@ static long sys_readdir(uint64_t index, DirEnt *out) {
   return 0;
 }
 
+static long sys_pipe(int *ufds) {
+  if (!aspace_user_ok(sched_current()->aspace, (uint64_t)ufds, 2 * sizeof(int), 1)) {
+    return E_FAULT;
+  }
+
+  Task *task = sched_current();
+  int a = -1;
+  int b = -1;
+
+  for (int i = 0; i < MAX_FDS; i++) {
+    if (task->fds[i] == NULL) {
+      if (a == -1) {
+        a = i;
+      } else if (b == -1) {
+        b = i;
+        break;
+      }
+    }
+  }
+
+  if (a == -1 || b == -1) {
+    return E_MFILE;
+  }
+
+  File *read;
+  File *write;
+ 
+  if (pipe_alloc(&read, &write) != 0) {
+    return E_NOMEM;
+  }
+
+  task->fds[a] = read;
+  task->fds[b] = write;
+
+  ufds[0] = a;
+  ufds[1] = b;
+
+  return 0;
+}
+
 void syscall_dispatch(TrapFrame *trap_frame) {
   uint64_t a0 = trap_frame->x[0];
   uint64_t a1 = trap_frame->x[1];
@@ -294,6 +350,10 @@ void syscall_dispatch(TrapFrame *trap_frame) {
     }
     case SYS_READDIR: {
       ret = sys_readdir(a0, (DirEnt *)a1);
+      break;
+    }
+    case SYS_PIPE: {
+      ret = sys_pipe((int *)a0);
       break;
     }
     default: {

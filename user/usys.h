@@ -70,4 +70,8 @@ USER_INLINE long usys_readdir(long index, DirEnt *out) {
   return usys_call3(SYS_READDIR, index, (long)out, 0);
 }
 
+USER_INLINE long usys_pipe(int *fds) {
+  return usys_call3(SYS_PIPE, (long)fds, 0, 0);
+}
+
 #endif

@@ -18,4 +18,7 @@ typedef struct Pipe {
 int pipe_alloc(File **read_end, File **write_end);
 void pipe_close_end(Pipe *pipe, int flags);
 
+long pipe_read(Pipe *pipe, char *buf, uint64_t len);
+long pipe_write(Pipe *pipe, const char *buf, uint64_t len);
+
 #endif
