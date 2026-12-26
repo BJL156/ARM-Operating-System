@@ -237,6 +237,41 @@ static int read_line(char *buf, int max) {
   }
 }
 
+static void report_spawn_error(long e) {
+  u_puts(spawn_error(e));
+  u_puts(" (");
+  u_putnum((unsigned long)-e);
+  u_puts(")\r\n");
+}
+
+static void run_pipeline(char **left, char **right) {
+  int p[2];
+  if (usys_pipe(p) < 0) {
+    u_puts("Pipe failed.\r\n");
+    return;
+  }
+
+  long left_pid = usys_spawn_io(left, 0, p[1]);
+  if (left_pid < 0) {
+    report_spawn_error(left_pid);
+  }
+
+  long right_pid = usys_spawn_io(right, p[0], 1);
+  if (right_pid < 0) {
+    report_spawn_error(right_pid);
+  }
+
+  usys_close(p[0]);
+  usys_close(p[1]);
+
+  if (left_pid >= 0) {
+    usys_wait(left_pid);
+  }
+  if (right_pid >= 0) {
+    usys_wait(right_pid);
+  }
+}
+
 void _start(void) {
   char line[LINE_MAX];
 
@@ -260,6 +295,25 @@ void _start(void) {
     }
 
     if (argc == 0) {
+      continue;
+    }
+
+    int bar = -1;
+    for (int i = 0; i < argc; i++) {
+      if (u_strcmp(argv[i], "|") == 0) {
+        bar = i;
+        break;
+      }
+    }
+
+    if (bar >= 0) {
+      if (bar == 0 || bar == argc - 1) {
+        u_puts("Syntax error.\r\n");
+        continue;
+      }
+
+      argv[bar] = NULL;
+      run_pipeline(argv, &argv[bar + 1]);
       continue;
     }
 

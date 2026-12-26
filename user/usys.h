@@ -50,8 +50,12 @@ USER_INLINE long usys_read(char *buf, size_t len) {
   return usys_readfd(0, buf, len);
 }
 
+USER_INLINE long usys_spawn_io(char *const *argv, long in_fd, long out_fd) {
+  return usys_call3(SYS_SPAWN, (long)argv, in_fd, out_fd);
+}
+
 USER_INLINE long usys_spawn(char *const *argv) {
-  return usys_call3(SYS_SPAWN, (long)argv, 0, 0);
+  return usys_spawn_io(argv, 0, 1);
 }
 
 USER_INLINE long usys_wait(long pid) {

@@ -141,8 +141,6 @@ void sched_reap(void) {
 
       kfree(task->stack);
       kfree(task);
-
-      kprintf("Reap: %lu heap bytes free.\n", (uint64_t)kheap_free_bytes());
     } else {
       prev = task;
     }

@@ -128,11 +128,18 @@ static long copy_user_str(char *dst, int max, const char *src) {
   return E_2BIG;
 }
 
-static long sys_spawn(uint64_t uargv) {
+static long sys_spawn(uint64_t uargv, long in_fd, long out_fd) {
   char args[MAX_ARGS][ARG_LEN];
   const char *argv[MAX_ARGS];
   int argc = 0;
   ASpace *aspace = sched_current()->aspace;
+
+  File *in = fd_lookup(in_fd);
+  File *out = fd_lookup(out_fd);
+
+  if (in == NULL || !(in->flags & F_READ) || out == NULL || !(out->flags & F_WRITE)) {
+    return E_BADF;
+  }
 
   while (1) {
     uint64_t slot = uargv + (uint64_t)argc * 8;
@@ -178,6 +185,12 @@ static long sys_spawn(uint64_t uargv) {
   }
 
   task->parent_id = sched_current()->id;
+
+  file_close(task->fds[0]);
+  task->fds[0] = file_dup(in);
+
+  file_close(task->fds[1]);
+  task->fds[1] = file_dup(out);
 
   uint64_t id = task->id;
   sched_add(task);
@@ -333,7 +346,7 @@ void syscall_dispatch(TrapFrame *trap_frame) {
       break;
     }
     case SYS_SPAWN: {
-      ret = sys_spawn(a0);
+      ret = sys_spawn(a0, (long)a1, (long)a2);
       break;
     }
     case SYS_WAIT: {

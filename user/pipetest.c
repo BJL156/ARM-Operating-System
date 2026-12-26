@@ -11,7 +11,7 @@ static void show(const char *label, long v) {
   u_puts("\r\n");
 }
 
-void _start() {
+void _start(void) {
   int p[2];
   char buf[8];
 
