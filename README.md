@@ -7,7 +7,7 @@ An operating system written from scratch for the AArch64 architecture. This proj
 
 The goal of this project is to be able to run user programs that can run using precompiled binaries that my own compiler and assembler produces.
 
-AArch64 was chosen as the target ISA to continue from the [ARM tool chain](https://github.com/BJL156#aarch64-toolchain-roadmap) that I have been developing.
+AArch64 was chosen as the target ISA to build directly on my [ARM toolchain](https://github.com/BJL156) and stay consistent with the same architecture across the compiler, assembler, and kernel.
 
 ## Supported OS Features
 The operating system currently supports:
@@ -23,7 +23,7 @@ The operating system currently supports:
 
 ## Build
 > [!NOTE]
-> **Needs to be built on Linux. For Windows, use WSL. Additionally, the build process requires a GNU AArch64 cross toolchain along with QEMU for virtualization.**
+> **Requires Linux (or WSL on Windows) with a GNU AArch64 cross toolchain, QEMU, and `make`.**
 
 Clone the repository and change into its directory:
 ```bash
@@ -34,7 +34,7 @@ Then build using the `Makefile`:
 ```bash
 make run
 ```
-This will build the operating system including host-side tool utilities `./tools` then it will automatically execute the tools and boot the OS using QEMU for virtualization.
+This will build the operating system including host-side tool utilities in `./tools` then it will automatically execute the tools and boot the OS using QEMU for virtualization.
 
 ## Usage
 Once QEMU boots into the shell, you can spawn user programs directly:
